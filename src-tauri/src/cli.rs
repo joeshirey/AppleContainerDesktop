@@ -227,6 +227,10 @@ mod tests {
                 "1.6.0",
                 include_str!("../../src/test/fixtures/container-1.6.0/system-running.json"),
             ),
+            (
+                "1.8.0",
+                include_str!("../../src/test/fixtures/container-1.8.0/system-running.json"),
+            ),
         ] {
             let result = parse_output(&["system", "status"], &output(0, payload, "")).unwrap();
             assert_eq!(result["status"], "running");

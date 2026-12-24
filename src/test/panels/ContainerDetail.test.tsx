@@ -78,6 +78,20 @@ describe("ContainerDetail", () => {
     await waitFor(() => expect(mock).toHaveBeenCalledWith("get_stats", { id: "abc" }));
   });
 
+  it("shows CPU percentage immediately on the first sample when cpuUtilization is returned", async () => {
+    mock.mockResolvedValueOnce({
+      cpuUtilization: 0.25,
+      cpuUsageUsec: 1000,
+      memoryUsageBytes: 1048576,
+      memoryLimitBytes: 536870912,
+    });
+    render(<ContainerDetail container={running} onAction={() => {}} />);
+    expect(await screen.findByText("25.00%")).toBeInTheDocument();
+    expect(screen.getByText("1.00 MiB / 512.00 MiB")).toBeInTheDocument();
+    expect(screen.queryByText("—")).not.toBeInTheDocument();
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
   it("samples numeric counters repeatedly and stops polling on unmount", async () => {
     vi.useFakeTimers();
     mock.mockResolvedValueOnce({ cpuUsageUsec: 1000, memoryUsageBytes: 1048576 })

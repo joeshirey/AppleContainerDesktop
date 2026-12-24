@@ -1,0 +1,12 @@
+[
+  {
+    "cpus": 2,
+    "createdDate": "2026-12-24T15:49:28Z",
+    "default": true,
+    "diskSize": 43810816,
+    "id": "compat-test-vm",
+    "ipAddress": "192.168.64.4",
+    "memory": 2147483648,
+    "status": "running"
+  }
+]
