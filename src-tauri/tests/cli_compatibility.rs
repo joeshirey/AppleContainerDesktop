@@ -2,7 +2,7 @@ use applecontainerdesktop_lib::{builder, cli::run_cmd, containers::*, recreate};
 use serde_json::{json, Value};
 
 /// CLI versions with captured fixtures and a passing live smoke test.
-const SUPPORTED_VERSIONS: [&str; 3] = ["1.4.1", "1.5.0", "1.6.0"];
+const SUPPORTED_VERSIONS: [&str; 4] = ["1.4.1", "1.5.0", "1.6.0", "1.8.0"];
 
 #[test]
 fn recreation_preserves_captured_configuration() {
@@ -18,6 +18,10 @@ fn recreation_preserves_captured_configuration() {
         (
             "1.6.0",
             include_str!("../../src/test/fixtures/container-1.6.0/containers.json"),
+        ),
+        (
+            "1.8.0",
+            include_str!("../../src/test/fixtures/container-1.8.0/containers.json"),
         ),
     ] {
         let raw: Value = serde_json::from_str(payload).unwrap();
@@ -50,7 +54,7 @@ fn recreation_preserves_captured_configuration() {
 /// silicon. Creates only uniquely named disposable resources; never prunes
 /// existing resources.
 #[test]
-#[ignore = "requires a live container service; see docs/container-1.6.0.md"]
+#[ignore = "requires a live container service; see docs/container-1.8.0.md"]
 fn live_smoke() {
     let version = run_cmd(&["--version"]).unwrap();
     let version = SUPPORTED_VERSIONS
@@ -140,6 +144,19 @@ fn live_smoke() {
     assert_eq!(stats["id"], name);
     assert!(stats["memoryUsageBytes"].is_number());
     assert!(stats["cpuUsageUsec"].is_number());
+    if version == "1.8.0" {
+        assert!(
+            stats["cpuUtilization"]
+                .as_f64()
+                .is_some_and(|v| v.is_finite() && v >= 0.0),
+            "expected finite non-negative cpuUtilization on 1.8.0, got: {stats}"
+        );
+    } else if let Some(util) = stats.get("cpuUtilization") {
+        assert!(
+            util.as_f64().is_some_and(|v| v.is_finite() && v >= 0.0),
+            "expected finite non-negative cpuUtilization, got: {stats}"
+        );
+    }
     let volumes = list_volumes().unwrap();
     let volume = volumes
         .as_array()
@@ -224,7 +241,7 @@ fn live_smoke() {
         .unwrap();
     assert_eq!(vm["cpus"], 2);
     assert_eq!(vm["memory"], 2147483648_u64);
-    // 1.4.1 through 1.6.0 can retain an uninitialized snapshot after first-time user setup.
+    // 1.4.1 through 1.5.0 (and possibly later versions) can retain an uninitialized snapshot after first-time user setup.
     // A fresh boot loads the persisted setup state. Without this, machine run
     // may try to initialize with a TTY despite a noninteractive command.
     // Keep this upstream limitation explicit; never replay user commands.
@@ -273,7 +290,7 @@ fn live_smoke() {
         dir.path().to_str().unwrap(),
     ])
     .unwrap();
-    // 1.6.0 stores built images under the fully qualified reference; earlier
+    // 1.6.0+ stores built images under the fully qualified reference; earlier
     // versions keep the tag as given.
     let qualified = format!("docker.io/library/{tag}");
     assert!(list_images()

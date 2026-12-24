@@ -15,6 +15,7 @@ export interface ContainerStats {
   cpu?: string;
   memory?: string;
   cpuUsageUsec?: number;
+  cpuUtilization?: number;
   memoryUsageBytes?: number;
   memoryLimitBytes?: number;
 }

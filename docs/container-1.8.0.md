@@ -1,9 +1,41 @@
-# Container 1.6.0 compatibility
+# Container 1.8.0 compatibility
 
 The desktop app invokes the installed CLI; it does not embed Apple's Swift packages.
-Use `container --version` to confirm the CLI version. Version 1.6.0 is the tested and
-recommended version; 1.5.0 and 1.4.1 remain supported. Legacy JSON shapes remain covered where
+Use `container --version` to confirm the CLI version. Version 1.8.0 is the tested and
+recommended version; 1.6.0, 1.5.0, and 1.4.1 remain supported. Legacy JSON shapes remain covered where
 supported, but releases before 1.4.1 have not been rerun through the live suite.
+
+## 1.8.0 (including 1.6.1 and 1.7.1)
+
+One app change was added for `1.7.1+` / `1.8.0`:
+
+- `container stats --format json` now emits `cpuUtilization` (a fraction of one core,
+  where `1.0` = `100.00%` and `2.5` = `250.00%`) derived from the CLI's built-in
+  two-second sampling pair (added in 1.7.1). The Info tab now displays CPU utilization
+  immediately on the first sample when `cpuUtilization` is a finite non-negative
+  number, while falling back to the two-sample `cpuUsageUsec` delta and legacy `cpu`
+  string on 1.4.1–1.6.0 or when `cpuUtilization` is absent or invalid.
+
+The rest of the JSON the app reads from `system status`, `ls`, `image ls`, `machine ls`,
+`volume ls`, `network ls`, and `builder status` has the same structure as 1.6.0.
+
+Apple's [1.8.0](https://github.com/apple/container/releases/tag/1.8.0),
+[1.7.1](https://github.com/apple/container/releases/tag/1.7.1), and
+[1.6.1](https://github.com/apple/container/releases/tag/1.6.1) release notes list no
+breaking changes to the commands the app uses:
+
+- **1.8.0:** Security fixes (EXT4Reader/Formatter, `UnixSocketConfiguration` and
+  kubeconfig permissions), Containerization 0.60.1, `container ls --label` filtering,
+  volume/journal validation fixes, and non-zero exit status fixes for `image ls`.
+- **1.7.1:** `cpuUtilization` in `container stats --format json`, Containerization
+  0.54.0, Kata kernel 4.3.1, Time Machine exclusions, BuildKit/build context fixes,
+  and DNS defaults in `config.toml`.
+- **1.6.1 & 1.7.1 cluster changes:** Process signal fixes and the `container cluster`
+  rename/changes; the app does not expose or invoke the cluster CLI.
+
+The captured `image ls` output for `alpine:latest` includes all platform variants from
+the pulled multi-arch index (including `unknown/unknown` attestation entries). The app
+still shows the arm64 variant's size.
 
 ## 1.6.0
 
@@ -89,16 +121,18 @@ cargo test --locked
 cargo build --locked
 ```
 
-Fixtures under `src/test/fixtures/container-1.6.0/`, `src/test/fixtures/container-1.5.0/`,
-and `src/test/fixtures/container-1.4.1/` were captured from the installed CLI of each
-version on Apple silicon. The frontend and Rust fixture tests run against all three. Personal paths and disposable resource names are replaced
-with test values. They cover system status, containers, stats, images, machines,
-volumes, networks, and an existing stopped builder. Container and machine fixtures
-come from disposable Alpine resources. The fixture tests run without the CLI in CI.
+Fixtures under `src/test/fixtures/container-1.8.0/`, `src/test/fixtures/container-1.6.0/`,
+`src/test/fixtures/container-1.5.0/`, and `src/test/fixtures/container-1.4.1/` were
+captured from the installed CLI of each version on Apple silicon. The frontend and Rust
+fixture tests run against all four. Personal paths and disposable resource names are
+replaced with test values. They cover system status, containers, stats, images,
+machines, volumes, networks, and an existing stopped builder. Container and machine
+fixtures come from disposable Alpine resources. The fixture tests run without the CLI
+in CI.
 
 ## Live smoke test
 
-Use an Apple silicon Mac with container 1.6.0, 1.5.0, or 1.4.1, virtualization support, network access
+Use an Apple silicon Mac with container 1.8.0, 1.6.0, 1.5.0, or 1.4.1, virtualization support, network access
 for image pulls, and enough memory for the test container, machine, and builder.
 After building the frontend:
 
@@ -136,6 +170,12 @@ passed the live test; the smoke test includes that stop explicitly. The app surf
 retry shell commands, which could execute user work twice.
 
 ## Validation record
+
+Validated December 24, 2026 on Apple silicon, macOS 27.3.1 (Build 26C91), container
+client/server 1.8.0: 328 frontend tests, 117 default Rust tests, formatting, Clippy
+with warnings denied, frontend/native builds, and the opt-in live smoke test passed.
+
+Earlier record for 1.6.0:
 
 Validated October 23, 2026 on Apple silicon, macOS 27.0.1, container client/server 1.6.0:
 309 of 311 frontend tests, 117 default Rust tests, formatting, Clippy with warnings

@@ -1,0 +1,14 @@
+[
+  {
+    "blockReadBytes": 1827840,
+    "blockWriteBytes": 4096,
+    "cpuUsageUsec": 2124,
+    "cpuUtilization": 0,
+    "id": "compat-test",
+    "memoryLimitBytes": 536870912,
+    "memoryUsageBytes": 2211840,
+    "networkRxBytes": 42972,
+    "networkTxBytes": 602,
+    "numProcesses": 1
+  }
+]

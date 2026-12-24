@@ -1,0 +1,29 @@
+{
+  "client": {
+    "appName": "container",
+    "build": "release",
+    "commit": "unspecified",
+    "version": "1.8.0"
+  },
+  "host": {
+    "architecture": "arm64",
+    "cpus": 14,
+    "operatingSystem": "Version 27.3.1 (Build 26C91)"
+  },
+  "paths": {
+    "appRoot": "/Users/test/Library/Application Support/com.apple.container/",
+    "installRoot": "/opt/homebrew/"
+  },
+  "resources": {
+    "containersRunning": 1,
+    "containersTotal": 2,
+    "images": 9
+  },
+  "server": {
+    "appName": "container-apiserver",
+    "build": "release",
+    "commit": "unspecified",
+    "version": "1.8.0"
+  },
+  "status": "running"
+}
